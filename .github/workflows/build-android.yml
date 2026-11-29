@@ -1,0 +1,46 @@
+# Builds the Android APK on GitHub's servers (no PC needed after the one-time license setup).
+# Needs 3 repository secrets: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD (see docs/GUIDE_bn.md).
+# Run it from the Actions tab ("Run workflow"), or it runs on every push to main.
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          buildName: UnicornJungleDash
+          buildMethod: UnicornJungle.EditorTools.BuildScript.BuildAndroid
+          androidExportType: androidPackage
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UnicornJungleDash-APK
+          path: build/Android

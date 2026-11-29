@@ -64,7 +64,7 @@ namespace UnicornJungle.EditorTools
 
             if (!File.Exists(ScenePath))
             {
-                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+                if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 // Linear fog is switched on in the scene so fog shader variants are kept in phone builds.
                 RenderSettings.fog = true;
@@ -96,7 +96,7 @@ namespace UnicornJungle.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            if (EditorSceneManager.GetActiveScene().path != ScenePath && File.Exists(ScenePath))
+            if (!Application.isBatchMode && EditorSceneManager.GetActiveScene().path != ScenePath && File.Exists(ScenePath))
             {
                 if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                     EditorSceneManager.OpenScene(ScenePath);

@@ -67,6 +67,45 @@
 5. প্লে স্টোরের জন্য **Build App Bundle (Google Play)**-এ টিক দিয়ে **Build** চাপুন। `.aab` ফাইল তৈরি হবে।
 6. [play.google.com/console](https://play.google.com/console)-এ গিয়ে অ্যাপ তৈরি করে `.aab` আপলোড করুন। অ্যাকাউন্ট খুলতে একবার $25 লাগে।
 
+## পিসি ছাড়া GitHub থেকে APK বানানো (GitHub Actions)
+
+এই রিপোতে একটা অটোমেটিক বিল্ড সেটআপ আছে (`.github/workflows/build-android.yml`)। এটা GitHub-এর নিজের সার্ভারে Unity চালিয়ে APK বানিয়ে দেয়।
+
+### একবারের কাজ: Unity লাইসেন্স (যেকোনো একটা কম্পিউটারে, একবারই লাগবে)
+
+Unity-র ফ্রি লাইসেন্স ফাইল (`.ulf`) একবার কোনো কম্পিউটারে বানাতে হয়। বন্ধুর পিসি বা সাইবার ক্যাফেও চলবে।
+
+1. কম্পিউটারে **Unity Hub** ইনস্টল করে নিজের Unity অ্যাকাউন্টে লগইন করুন।
+2. **Preferences (Settings) → Licenses → Add → Get a free personal license** চাপুন।
+3. এই ফাইলটা খুঁজে বের করুন (ফোল্ডারটা লুকানো থাকতে পারে):
+   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
+   - Mac: `/Library/Application Support/Unity/Unity_lic.ulf`
+4. ফাইলটা Notepad দিয়ে খুলে পুরো লেখা কপি করুন।
+5. কাজ শেষে Unity Hub থেকে **Sign out** করুন।
+
+### GitHub-এ ৩টা Secret যোগ করা (ফোন থেকেও হয়)
+
+রিপোতে **Settings → Secrets and variables → Actions → New repository secret** চাপুন, তারপর এই ৩টা যোগ করুন:
+
+| Name | Secret (মান) |
+|---|---|
+| `UNITY_LICENSE` | `.ulf` ফাইলের পুরো লেখা |
+| `UNITY_EMAIL` | Unity অ্যাকাউন্টের ইমেইল |
+| `UNITY_PASSWORD` | Unity অ্যাকাউন্টের পাসওয়ার্ড |
+
+Secret কেউ দেখতে পায় না, এমনকি আপনিও পরে আর দেখতে পাবেন না। তাই নিরাপদ।
+
+### APK বানানো আর নামানো
+
+1. রিপোতে **Actions** ট্যাবে যান, তারপর **Build Android APK → Run workflow** চাপুন।
+2. ২০–৪০ মিনিট অপেক্ষা করুন। প্রথমবার সবচেয়ে বেশি সময় লাগে।
+3. সবুজ ✓ চিহ্ন আসলে রানটায় ঢুকুন। নিচে **Artifacts**-এ **UnicornJungleDash-APK** থাকবে, সেটা ডাউনলোড করুন।
+4. zip খুলে `.apk` ফোনে ইনস্টল করুন। ফোনে "Install unknown apps" অনুমতি দিতে হবে।
+
+লাল ✗ আসলে রানে ঢুকে লাল ধাপের লেখা কপি করে আমাকে পাঠান।
+
+এই APK টেস্টের জন্য। প্লে স্টোরের `.aab` বানাতে নিজের keystore লাগবে।
+
 ## ৫. GitHub-এ রাখা
 
 এই ফোল্ডারে আগে থেকেই `.gitignore` আছে, তাই Unity-র বড় অপ্রয়োজনীয় ফোল্ডার (Library, Temp, Build) আর keystore আপলোড হবে না।
